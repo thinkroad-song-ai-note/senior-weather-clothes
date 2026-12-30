@@ -1,0 +1,50 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>옷 고르기</title><meta name="description" content="날씨에 맞는 옷을 고르는 놀이"><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,'Noto Sans KR','Malgun Gothic',sans-serif;font-size:20px;line-height:1.5;color:#1e293b;background:linear-gradient(165deg,#fff7e6,#fffdf9 55%,#e6f4ea)}
+.wrap{max-width:600px;margin:0 auto;min-height:100dvh;padding:16px;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:26px;font-weight:900}.logo span{color:#ea580c}
+.panel{background:#fff;border:2px solid #fde68a;border-radius:28px;box-shadow:0 12px 30px #92400e22;padding:24px 18px;margin-top:14px;text-align:center;flex:1}
+h1{font-size:40px;line-height:1.2;margin:10px 0}.sub{font-size:22px;color:#475569}
+.record{display:inline-block;background:#ffedd5;border:2px solid #fdba74;font-weight:800;font-size:21px;border-radius:999px;padding:10px 18px;margin:12px 0}
+.bigbtn,.opt{display:block;width:100%;min-height:64px;border:0;border-radius:20px;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;font-size:26px;font-weight:900;padding:16px;margin:12px 0;cursor:pointer}
+.opt{background:#fff7ed;color:#1e293b;border:3px solid #fdba74;text-align:left}
+.opt:active{transform:scale(.98)}
+.q{font-size:30px;font-weight:900;line-height:1.35;margin:16px 0;white-space:pre-line}
+.visual{font-size:24px;background:#f8fafc;border:2px solid #e2e8f0;border-radius:20px;padding:18px;margin:14px 0;white-space:pre-line}
+.feedback{font-size:26px;font-weight:900;min-height:40px;margin:14px 0}
+.good{color:#15803d}.bad{color:#b45309}
+.progress{font-size:21px;font-weight:800;color:#64748b}
+footer{text-align:center;font-size:18px;color:#64748b;padding:16px 4px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{aspect-ratio:1;border-radius:14px;border:3px solid #fff;cursor:pointer;padding:0;background-size:300% 300%}
+.tile.sel{outline:5px solid #ea580c}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.key{min-height:64px;font-size:30px;font-weight:900;border-radius:18px;border:3px solid #fdba74;background:#fff7ed;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;font-size:22px;font-weight:800}
+.cal div{background:#f8fafc;border-radius:12px;padding:10px 0}.cal .hl{background:#fed7aa;outline:3px solid #ea580c}
+.sign{display:inline-block;background:#fff;border:4px solid #334155;border-radius:16px;padding:18px 26px;font-size:34px;font-weight:900;margin:8px}
+svg{max-width:100%;height:auto}
+button:focus-visible{outline:5px solid #1d4ed8;outline-offset:3px}
+</style></head>
+<body><div class="wrap"><header><div class="logo">어르신 <span>두뇌운동</span></div><button class="opt" style="width:auto;min-height:56px;margin:0;padding:8px 16px" onclick="soundOn=!soundOn;this.textContent=soundOn?'소리 켜짐':'소리 꺼짐'">소리 켜짐</button></header>
+<main class="panel"><div><svg width="180" height="110" viewBox="0 0 180 110" role="img"><circle cx="90" cy="55" r="28" fill="#fbbf24"/><g stroke="#f59e0b" stroke-width="6" stroke-linecap="round"><path d="M90 8v14M90 88v14M35 55h14M131 55h14M50 18l10 10M120 82l10 10M130 18l-10 10M60 82l-10 10"/></g></svg></div><h1>옷 고르기</h1><p class="sub">날씨에 맞는 옷을 고르는 놀이</p><div class="record" id="record"></div><div id="app"></div></main>
+<footer>본 앱은 즐거운 여가·두뇌 활동용이며 의료·진단·치료 목적이 아닙니다.</footer></div>
+<script>const KEY='brain2-senior-weather-clothes';
+let score=0,idx=0,total=0,soundOn=true;
+const $=id=>document.getElementById(id);
+function beep(ok){if(!soundOn)return;try{const C=new(window.AudioContext||window.webkitAudioContext)();const o=C.createOscillator(),g=C.createGain();o.connect(g);g.connect(C.destination);o.frequency.value=ok?880:330;o.type='sine';g.gain.setValueAtTime(.18,C.currentTime);g.gain.exponentialRampToValueAtTime(.001,C.currentTime+.35);o.start();o.stop(C.currentTime+.36);}catch(e){}}
+function records(){const t=new Date().toDateString();let r={};try{r=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){} if(r.day!==t){r={day:t,count:0,best:r.best||0}} return r}
+function showRecord(){const r=records();$('record').textContent='오늘 '+r.count+'번 · 최고 '+r.best+'점'}
+function finish(){const r=records();r.count++;if(score>r.best)r.best=score;localStorage.setItem(KEY,JSON.stringify(r));$('app').innerHTML='<div class="q">수고하셨습니다! 🎉</div><p class="sub">'+total+'문제 중 '+score+'문제를 맞히셨어요.</p><button class="bigbtn" onclick="location.reload()">한 번 더 하기</button>';beep(true);showRecord()}
+function praise(){return ['참 잘하셨어요!','멋져요!','정답입니다!','대단하세요!'][Math.floor(Math.random()*4)]}
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+
+const QS=shuffle([{"q": "눈이 오고 영하 5도예요.\n무엇을 입을까요?", "o": ["두꺼운 외투·목도리", "반소매·반바지", "수영복"], "a": 0}, {"q": "비가 많이 와요.\n무엇을 챙길까요?", "o": ["우산·장화", "선글라스만", "부채만"], "a": 0}, {"q": "한여름 햇볕이 강해요.\n무엇이 좋을까요?", "o": ["모자·물병", "털장갑", "두꺼운 코트"], "a": 0}, {"q": "바람이 세고 쌀쌀해요.\n무엇을 입을까요?", "o": ["바람막이 외투", "민소매", "샌들만"], "a": 0}, {"q": "봄날 따뜻하고 맑아요.\n무엇이 알맞을까요?", "o": ["가벼운 겉옷", "스키복", "우비만"], "a": 0}, {"q": "밤에 기온이 뚝 떨어진대요.\n외출할 때?", "o": ["겉옷 챙기기", "얇게만 입기", "물놀이 준비"], "a": 0}]);total=QS.length;
+function start(){idx=0;score=0;render()}
+function render(){if(idx>=QS.length)return finish();const q=QS[idx];const opts=shuffle(q.o.map((t,i)=>({t,ok:i===q.a})));
+$('app').innerHTML='<div class="progress">'+(idx+1)+' / '+QS.length+' 문제 · 맞힌 개수 '+score+'</div>'+(q.v?'<div class="visual">'+q.v+'</div>':'')+'<div class="q">'+q.q+'</div>'+opts.map((o,i)=>'<button class="opt" onclick="answer('+o.ok+',this)">'+o.t+'</button>').join('')+'<div class="feedback" id="fb"></div>'}
+function answer(ok,btn){document.querySelectorAll('.opt').forEach(b=>b.disabled=true);const fb=$('fb');if(ok){score++;fb.className='feedback good';fb.textContent='⭕ '+praise();beep(true)}else{fb.className='feedback bad';fb.textContent='괜찮아요. 정답은 「'+QS[idx].o[QS[idx].a]+'」입니다.';beep(false)}
+setTimeout(()=>{idx++;render()},1800)}
+$('app').innerHTML='<button class="bigbtn" onclick="start()">시작하기</button>';
+showRecord();</script></body></html>
